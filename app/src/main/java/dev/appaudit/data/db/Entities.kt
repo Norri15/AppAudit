@@ -18,6 +18,7 @@ data class BehaviorSample(
     val bucketStart: Long,
     val bucketEnd: Long,
     val foregroundMillis: Long,
+    val foregroundCount: Int = 0, // foreground transitions (activity resumed) in the bucket
     val backgroundBytes: Long,
     val foregroundBytes: Long,
     val source: String, // "usage_stats" | "network_stats" | "root"
@@ -30,8 +31,8 @@ data class BehaviorSample(
 )
 data class AuditEvent(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val packageName: String,
+    val packageName: String, // "" for system-level events such as SAMPLING_GAP
     val timestamp: Long,
-    val kind: String,   // "BACKGROUND_ACTIVITY" | "BACKGROUND_TRAFFIC" | ...
+    val kind: String,   // "BACKGROUND_TRAFFIC" | "SAMPLING_GAP"
     val detail: String, // human-readable explanation
 )

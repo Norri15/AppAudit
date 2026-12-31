@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,67 +26,106 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.appaudit.core.RiskBand
+import dev.appaudit.core.Tier
 
 @Composable
 fun AppListScreen(
     state: UiState,
     onAppClick: (String) -> Unit,
+    onSetupShizuku: () -> Unit,
 ) {
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(
-            "AppAudit",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            "Who did what on your device. 100% offline.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        if (!state.hasUsageAccess) {
-            Card(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                ),
-            ) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("Enable Usage Access", fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Needed to see which apps run in the background. " +
-                        "Data never leaves your device.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    TextButton(onClick = {
-                        context.startActivity(
-                            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-                        )
-                    }) { Text("Open Settings") }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            Column {
+                Text(
+                    "AppAudit",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    "Who did what on your device. 100% offline.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    Modifier.padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SuggestionChip(onClick = {}, label = { Text(state.caps.tierLabel) })
+                    SuggestionChip(onClick = {}, label = { Text("Scoring v1 · open formula") })
                 }
             }
         }
 
-        Row(
-            Modifier.padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SuggestionChip(onClick = {}, label = {
-                Text(if (state.hasRoot) "Root: enhanced mode" else "Standard mode")
-            })
-            SuggestionChip(onClick = {}, label = {
-                Text("Scoring v1 · open formula")
-            })
+        if (!state.caps.hasUsageAccess) {
+            item {
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("Enable Usage Access", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Needed to see which apps run in the background. " +
+                                "Data never leaves your device.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        TextButton(onClick = {
+                            context.startActivity(
+                                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                            )
+                        }) { Text("Open Settings") }
+                    }
+                }
+            }
+        }
+
+        when (state.caps.tier) {
+            Tier.STANDARD -> item {
+                Card(
+                    Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("Enhanced mode without root (Shizuku)", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Read real AppOps history and live connections through Shizuku, " +
+                                "started once via wireless debugging — no computer, no root.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        TextButton(onClick = onSetupShizuku) { Text("Set up Shizuku →") }
+                    }
+                }
+            }
+            else -> item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Read-only shell collectors active · ${state.caps.tierLabel}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onSetupShizuku) { Text("Details") }
+                }
+            }
         }
 
         if (state.loading) {
-            CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(32.dp))
+            item {
+                CircularProgressIndicator(Modifier.padding(32.dp))
+            }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(state.rows, key = { it.app.packageName }) { row ->
-                    AppRowCard(row) { onAppClick(row.app.packageName) }
-                }
+            items(state.rows, key = { it.app.packageName }) { row ->
+                AppRowCard(row) { onAppClick(row.app.packageName) }
             }
         }
     }

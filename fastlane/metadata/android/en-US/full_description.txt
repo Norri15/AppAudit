@@ -1,10 +1,13 @@
 AppAudit turns raw system signals into a readable report: which apps hold sensitive permissions, which run in the background, and which move data while you never opened them.
 
-Works fully without root. With root, an optional read-only layer adds live per-app connections and extended history.
+Works fully without root. Three capability tiers, each including the previous one:
+- Standard: permission inventory, explainable 0-100 risk score, hourly behavior sampling, timeline and a weekly "who was noisiest" share card.
+- Shizuku enhanced (no root): grant via wireless debugging once and read real AppOps history plus live per-app TCP connections - all read-only.
+- Root enhanced: everything above plus root-only read-only collectors.
 
 Privacy by design:
 - No network permission. Everything stays on your device.
-- Open-source, versioned risk-scoring formula. The score is a heuristic summary, not a malware verdict.
+- Open-source, versioned scoring formulas. The score is a heuristic summary, not a malware verdict.
 - No AccessibilityService, no telemetry, no ads.
 
-Note: without root, the behavior timeline is built from AppAudit's own hourly sampling, since Android does not expose full AppOps history to normal apps. Usage Access must be granted in system settings; the app guides you there.
+Note: without Shizuku or root, the behavior timeline is built from AppAudit's own hourly sampling, since Android does not expose full AppOps history to normal apps. Usage Access must be granted in system settings; the app guides you there.
