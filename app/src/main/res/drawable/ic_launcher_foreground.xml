@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shield with checkmark: audit you can trust -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,26 L74,33 L74,50 C74,63 65,72 54,77 C43,72 34,63 34,50 L34,33 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M46,51 L52,57 L63,45 L66,48 L52,63 L43,54 Z" />
+</vector>

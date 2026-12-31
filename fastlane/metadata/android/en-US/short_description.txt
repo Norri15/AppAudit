@@ -1,0 +1,1 @@
+See which apps hold sensitive permissions and run in the background. 100% offline.
