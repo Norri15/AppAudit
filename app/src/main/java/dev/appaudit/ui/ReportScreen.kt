@@ -56,37 +56,37 @@ fun ReportScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            "Weekly report",
+            "周报",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
         val r = report.report
         if (r == null) {
-            Text("Loading…", style = MaterialTheme.typography.bodyMedium)
+            Text("加载中…", style = MaterialTheme.typography.bodyMedium)
             return@Column
         }
         Text(
-            "${formatDateRange(r.since, r.until)} · last 7 days · local data only",
+            "${formatDateRange(r.since, r.until)} · 最近 7 天 · 仅本机数据",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Summary", fontWeight = FontWeight.SemiBold)
-                StatLine("Background data", formatBytes(r.totalBackgroundBytes))
-                StatLine("Apps using data while never opened", "${r.appsWithBackgroundTraffic}")
-                StatLine("Background-data alerts", "${r.backgroundEvents}")
+                Text("概览", fontWeight = FontWeight.SemiBold)
+                StatLine("后台流量", formatBytes(r.totalBackgroundBytes))
+                StatLine("未打开却耗流的应用", "${r.appsWithBackgroundTraffic}")
+                StatLine("后台流量告警", "${r.backgroundEvents}")
                 StatLine(
-                    "Sampling coverage",
-                    "${r.bucketsCollected} / ${r.expectedBuckets} hourly buckets (${r.coveragePercent}%)",
+                    "采样覆盖率",
+                    "${r.bucketsCollected} / ${r.expectedBuckets} 个小时桶（${r.coveragePercent}%）",
                 )
                 if (r.samplingGaps > 0) {
-                    StatLine("Sampling gaps", "${r.samplingGaps} · battery optimizer killed the worker?")
+                    StatLine("采样中断", "${r.samplingGaps} 次 · 可能被省电策略杀掉")
                 }
                 if (!state.caps.hasUsageAccess) {
                     Text(
-                        "Usage Access is off — background traffic cannot be told apart from foreground traffic.",
+                        "未开启「使用情况访问」——无法区分后台流量与前台流量。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -94,10 +94,10 @@ fun ReportScreen(
             }
         }
 
-        Text("Who was noisiest", fontWeight = FontWeight.SemiBold)
+        Text("本周谁最吵", fontWeight = FontWeight.SemiBold)
         if (r.topNoisy.isEmpty()) {
             Text(
-                "Not enough samples yet. Sampling runs hourly; you can also tap “Run sample now” on the Timeline tab to capture the last hour.",
+                "样本还不够。采样每小时运行一次；也可以到「时间线」点「立即采样」抓取最近 1 小时。",
                 style = MaterialTheme.typography.bodySmall,
             )
         } else {
@@ -105,7 +105,7 @@ fun ReportScreen(
                 NoisyRow(index + 1, state.labels[stat.packageName] ?: stat.packageName, stat)
             }
             Text(
-                "Noise score = background traffic (2 pts per MiB, max 60) + background alerts (10 pts each, max 40). Open formula.",
+                "噪音分 = 后台流量（每 MiB 2 分，上限 60）+ 后台告警（每条 10 分，上限 40），公式开源。",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -129,13 +129,13 @@ fun ReportScreen(
                 }
             },
             enabled = !sharing,
-        ) { Text(if (sharing) "Rendering…" else "Generate & share card") }
+        ) { Text(if (sharing) "生成中…" else "生成并分享卡片") }
 
         card?.let { bmp ->
-            Text("Card preview", fontWeight = FontWeight.SemiBold)
+            Text("卡片预览", fontWeight = FontWeight.SemiBold)
             Image(
                 bitmap = bmp.asImageBitmap(),
-                contentDescription = "Weekly report share card",
+                contentDescription = "周报分享卡片",
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
             )
         }
@@ -169,9 +169,9 @@ private fun NoisyRow(rank: Int, label: String, stat: AppWeeklyStat) {
                 Text(label, fontWeight = FontWeight.SemiBold)
                 Text(
                     buildString {
-                        append(formatBytes(stat.backgroundBytes)).append(" background")
-                        if (stat.backgroundEvents > 0) append(" · ${stat.backgroundEvents} alerts")
-                        if (stat.foregroundMillis > 0) append(" · ${formatDuration(stat.foregroundMillis)} foreground")
+                        append(formatBytes(stat.backgroundBytes)).append(" 后台")
+                        if (stat.backgroundEvents > 0) append(" · ${stat.backgroundEvents} 条告警")
+                        if (stat.foregroundMillis > 0) append(" · 前台 ${formatDuration(stat.foregroundMillis)}")
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -185,7 +185,7 @@ private fun NoisyRow(rank: Int, label: String, stat: AppWeeklyStat) {
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    "noise",
+                    "噪音分",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

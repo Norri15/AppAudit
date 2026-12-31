@@ -37,9 +37,9 @@ class CapabilityDetector(private val context: Context) {
 
         val tierLabel: String
             get() = when (tier) {
-                Tier.ROOT -> "Root enhanced"
-                Tier.SHIZUKU -> "Shizuku enhanced"
-                Tier.STANDARD -> "Standard mode"
+                Tier.ROOT -> "Root 增强"
+                Tier.SHIZUKU -> "Shizuku 增强"
+                Tier.STANDARD -> "标准模式"
             }
     }
 

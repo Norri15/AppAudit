@@ -51,20 +51,20 @@ object RiskScorer {
             groupWeights[it.group] ?: DEFAULT_WEIGHT
         }.coerceAtMost(PERMISSION_CAP)
         if (granted.isNotEmpty()) {
-            reasons += "${granted.size} dangerous permissions granted (+$permissionPoints)"
+            reasons += "已授予 ${granted.size} 项危险权限（+$permissionPoints）"
         }
 
         val groups = granted.mapNotNull { it.group }.toSet()
         val breadthPoints = ((groups.size - 2).coerceAtLeast(0) * 5)
             .coerceAtMost(BREADTH_CAP)
         if (breadthPoints > 0) {
-            reasons += "touches ${groups.size} distinct sensitive areas (+$breadthPoints)"
+            reasons += "涉及 ${groups.size} 个敏感领域（+$breadthPoints）"
         }
 
         val legacySdkPoints =
             if (app.targetSdk < LEGACY_TARGET_SDK) LEGACY_SDK_CAP else 0
         if (legacySdkPoints > 0) {
-            reasons += "targets legacy SDK ${app.targetSdk}, bypasses modern runtime limits (+$legacySdkPoints)"
+            reasons += "targetSdk ${app.targetSdk} 过旧，可绕过新版运行时限制（+$legacySdkPoints）"
         }
 
         val total = (permissionPoints + breadthPoints + legacySdkPoints).coerceIn(0, 100)

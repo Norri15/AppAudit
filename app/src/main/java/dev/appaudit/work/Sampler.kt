@@ -52,8 +52,8 @@ object Sampler {
                 packageName = "",
                 timestamp = last,
                 kind = KIND_SAMPLING_GAP,
-                detail = "Sampling paused for $missingMin min (battery optimizer?). " +
-                    "Data in this window is missing.",
+                detail = "采样中断了 $missingMin 分钟（可能被省电策略杀掉），" +
+                    "这段时间的数据缺失。",
             )
         }
 
@@ -100,7 +100,7 @@ object Sampler {
                         packageName = pkg,
                         timestamp = now,
                         kind = KIND_BACKGROUND_TRAFFIC,
-                        detail = "Used ${backgroundBytes / 1024} KiB in the last hour without being opened.",
+                        detail = "过去 1 小时未打开却使用了 ${backgroundBytes / 1024} KiB 流量。",
                     )
                 }
             }

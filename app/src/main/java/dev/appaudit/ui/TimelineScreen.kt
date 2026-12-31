@@ -41,12 +41,12 @@ fun TimelineScreen(
         item {
             Column {
                 Text(
-                    "Timeline",
+                    "时间线",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    "Behavior events AppAudit recorded on this device.",
+                    "AppAudit 在本机记录到的行为事件。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -59,25 +59,25 @@ fun TimelineScreen(
                     Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("Sampling", fontWeight = FontWeight.SemiBold)
+                    Text("采样", fontWeight = FontWeight.SemiBold)
                     val last = state.lastSampleAt
                     Text(
-                        if (last == null) "No samples yet — sampling runs hourly in the background."
-                        else "Last sample ${relativeTime(last)} · ${state.bucketCount} hourly buckets in the last 7 days",
+                        if (last == null) "还没有采样记录——采样每小时在后台运行一次。"
+                        else "上次采样：${relativeTime(last)} · 近 7 天共 ${state.bucketCount} 个小时桶",
                         style = MaterialTheme.typography.bodySmall,
                     )
                     if (!state.caps.hasUsageAccess) {
                         Text(
-                            "Usage Access is off: foreground activity is not collected and background traffic is not attributed.",
+                            "未开启「使用情况访问」：不采集前台活动，也不做后台流量归属。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
                         TextButton(onClick = {
                             context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                        }) { Text("Open Usage Access settings") }
+                        }) { Text("打开「使用情况访问」设置") }
                     }
                     Button(onClick = onSampleNow, enabled = !sampling) {
-                        Text(if (sampling) "Sampling…" else "Run sample now")
+                        Text(if (sampling) "采样中…" else "立即采样")
                     }
                 }
             }
@@ -87,10 +87,10 @@ fun TimelineScreen(
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("No events yet", fontWeight = FontWeight.SemiBold)
+                        Text("还没有事件", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Events appear when an app moves data in the background without being opened, " +
-                                "or when hour-level sampling was interrupted (battery optimizer).",
+                            "当应用在你没打开它时搬运数据，或小时级采样被（省电策略）中断时，" +
+                                "这里会出现对应事件。",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -107,12 +107,12 @@ fun TimelineScreen(
 @Composable
 private fun EventCard(e: AuditEvent, labels: Map<String, String>) {
     val isGap = e.kind == "SAMPLING_GAP"
-    val label = if (e.packageName.isEmpty()) "System" else labels[e.packageName] ?: e.packageName
+    val label = if (e.packageName.isEmpty()) "系统" else labels[e.packageName] ?: e.packageName
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (isGap) "SAMPLING GAP" else "BACKGROUND DATA",
+                    if (isGap) "采样中断" else "后台数据",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isGap) MaterialTheme.colorScheme.tertiary
                     else MaterialTheme.colorScheme.error,

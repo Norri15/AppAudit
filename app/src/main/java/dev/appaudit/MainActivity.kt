@@ -75,19 +75,19 @@ class MainActivity : ComponentActivity() {
                                         selected = route == "apps",
                                         onClick = { nav.navigateTop("apps") },
                                         icon = { Icon(Icons.Filled.List, contentDescription = null) },
-                                        label = { Text("Apps") },
+                                        label = { Text("应用") },
                                     )
                                     NavigationBarItem(
                                         selected = route == "timeline",
                                         onClick = { nav.navigateTop("timeline") },
                                         icon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
-                                        label = { Text("Timeline") },
+                                        label = { Text("时间线") },
                                     )
                                     NavigationBarItem(
                                         selected = route == "report",
                                         onClick = { nav.navigateTop("report") },
                                         icon = { Icon(Icons.Filled.Share, contentDescription = null) },
-                                        label = { Text("Report") },
+                                        label = { Text("周报") },
                                     )
                                 }
                             }

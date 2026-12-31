@@ -226,7 +226,7 @@ class AuditViewModel(application: Application) : AndroidViewModel(application) {
                         }
                         connections = connections.filter { it.uid == uid && it.isExternal }
                     } catch (e: Exception) {
-                        shellError = e.message ?: "collector failed"
+                        shellError = e.message ?: "采集失败"
                     }
                 }
             }

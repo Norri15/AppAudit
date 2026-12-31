@@ -48,7 +48,7 @@ fun AppListScreen(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    "Who did what on your device. 100% offline.",
+                    "你的设备上，谁在背地里干了什么。100% 离线。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -57,7 +57,7 @@ fun AppListScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SuggestionChip(onClick = {}, label = { Text(state.caps.tierLabel) })
-                    SuggestionChip(onClick = {}, label = { Text("Scoring v1 · open formula") })
+                    SuggestionChip(onClick = {}, label = { Text("评分公式 v1 · 开源可查") })
                 }
             }
         }
@@ -71,17 +71,16 @@ fun AppListScreen(
                     ),
                 ) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("Enable Usage Access", fontWeight = FontWeight.SemiBold)
+                        Text("开启「使用情况访问」", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Needed to see which apps run in the background. " +
-                                "Data never leaves your device.",
+                            "用于查看哪些应用在后台运行。数据不会离开你的设备。",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         TextButton(onClick = {
                             context.startActivity(
                                 Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
                             )
-                        }) { Text("Open Settings") }
+                        }) { Text("去设置开启") }
                     }
                 }
             }
@@ -96,25 +95,25 @@ fun AppListScreen(
                     ),
                 ) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("Enhanced mode without root (Shizuku)", fontWeight = FontWeight.SemiBold)
+                        Text("免 root 增强模式（Shizuku）", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Read real AppOps history and live connections through Shizuku, " +
-                                "started once via wireless debugging — no computer, no root.",
+                            "通过 Shizuku 读取真实的 AppOps 操作历史和实时连接；" +
+                                "用无线调试启动一次即可，无需电脑、无需 root。",
                             style = MaterialTheme.typography.bodySmall,
                         )
-                        TextButton(onClick = onSetupShizuku) { Text("Set up Shizuku →") }
+                        TextButton(onClick = onSetupShizuku) { Text("配置 Shizuku →") }
                     }
                 }
             }
             else -> item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Read-only shell collectors active · ${state.caps.tierLabel}",
+                        "只读 Shell 采集已启用 · ${state.caps.tierLabel}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onSetupShizuku) { Text("Details") }
+                    TextButton(onClick = onSetupShizuku) { Text("详情") }
                 }
             }
         }
@@ -141,7 +140,7 @@ private fun AppRowCard(row: AppRow, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(row.app.label, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "${row.app.dangerousPermissions.count { it.granted }} dangerous permissions" +
+                    "${row.app.dangerousPermissions.count { it.granted }} 项危险权限已授予" +
                         if (row.reasons.isNotEmpty()) " · ${row.reasons.first()}" else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -160,9 +159,14 @@ fun ScoreBadge(score: Int, band: RiskBand) {
         RiskBand.MEDIUM -> MaterialTheme.colorScheme.tertiary
         RiskBand.LOW -> MaterialTheme.colorScheme.primary
     }
+    val bandLabel = when (band) {
+        RiskBand.HIGH -> "高"
+        RiskBand.MEDIUM -> "中"
+        RiskBand.LOW -> "低"
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$score", style = MaterialTheme.typography.headlineSmall, color = color,
             fontWeight = FontWeight.Bold)
-        Text(band.name.lowercase(), style = MaterialTheme.typography.labelSmall, color = color)
+        Text(bandLabel, style = MaterialTheme.typography.labelSmall, color = color)
     }
 }

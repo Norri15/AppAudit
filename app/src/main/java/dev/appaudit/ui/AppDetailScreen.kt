@@ -40,8 +40,8 @@ fun AppDetailScreen(
     val context = LocalContext.current
     if (row == null) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
-            Text("App not found")
-            TextButton(onClick = onBack) { Text("Back") }
+            Text("未找到该应用")
+            TextButton(onClick = onBack) { Text("返回") }
         }
         return
     }
@@ -50,7 +50,7 @@ fun AppDetailScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onClick = onBack) { Text("← Back") }
+        TextButton(onClick = onBack) { Text("← 返回") }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(app.label, style = MaterialTheme.typography.headlineSmall,
@@ -65,40 +65,40 @@ fun AppDetailScreen(
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Why this score", fontWeight = FontWeight.SemiBold)
+                Text("评分依据", fontWeight = FontWeight.SemiBold)
                 if (row.reasons.isEmpty()) {
-                    Text("No dangerous permissions granted. Looking clean.",
+                    Text("未授予危险权限，看起来很干净。",
                         style = MaterialTheme.typography.bodySmall)
                 }
                 row.reasons.forEach {
                     Text("• $it", style = MaterialTheme.typography.bodySmall)
                 }
                 Text(
-                    "Heuristic summary, not a malware verdict. Formula is open source.",
+                    "启发式摘要，不是病毒判定。公式开源可查。",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        // ---- Behavior (last 7 days) ----
+        // ---- 行为（最近 7 天） ----
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Behavior · last 7 days", fontWeight = FontWeight.SemiBold)
+                Text("行为 · 最近 7 天", fontWeight = FontWeight.SemiBold)
                 if (detail.loading) {
-                    Text("Loading…", style = MaterialTheme.typography.bodySmall)
+                    Text("加载中…", style = MaterialTheme.typography.bodySmall)
                 } else {
                     DetailLine(
-                        "Foreground time",
-                        "${formatDuration(detail.foregroundMillis)} · ${detail.foregroundCount} foreground entries",
+                        "前台停留",
+                        "${formatDuration(detail.foregroundMillis)} · 前台切入 ${detail.foregroundCount} 次",
                     )
-                    DetailLine("Background traffic", formatBytes(detail.backgroundBytes))
-                    DetailLine("Foreground traffic", formatBytes(detail.foregroundBytes))
+                    DetailLine("后台流量", formatBytes(detail.backgroundBytes))
+                    DetailLine("前台流量", formatBytes(detail.foregroundBytes))
                     if (detail.foregroundMillis == 0L && detail.backgroundBytes == 0L &&
                         detail.foregroundBytes == 0L
                     ) {
                         Text(
-                            "No samples for this app in the last 7 days. Sampling runs hourly (needs Usage Access).",
+                            "最近 7 天没有该应用的采样记录。采样每小时一次（需开启「使用情况访问」）。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -108,7 +108,7 @@ fun AppDetailScreen(
         }
 
         if (detail.events.isNotEmpty()) {
-            Text("Recent events", fontWeight = FontWeight.SemiBold)
+            Text("最近事件", fontWeight = FontWeight.SemiBold)
             detail.events.take(6).forEach { e ->
                 Column {
                     Text("• ${e.detail}", style = MaterialTheme.typography.bodySmall)
@@ -121,19 +121,19 @@ fun AppDetailScreen(
             }
         }
 
-        Text("Dangerous permissions (${app.dangerousPermissions.size})",
+        Text("危险权限（${app.dangerousPermissions.size}）",
             fontWeight = FontWeight.SemiBold)
         app.dangerousPermissions.forEach { entry ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(entry.name.removePrefix("android.permission."),
                         style = MaterialTheme.typography.bodyMedium)
-                    Text(entry.group?.removePrefix("android.permission-group.") ?: "other",
+                    Text(entry.group?.removePrefix("android.permission-group.") ?: "其他",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
-                    if (entry.granted) "GRANTED" else "denied",
+                    if (entry.granted) "已授予" else "未授予",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (entry.granted) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.primary,
@@ -148,24 +148,24 @@ fun AppDetailScreen(
                     data = Uri.fromParts("package", app.packageName, null)
                 }
             )
-        }) { Text("Manage permissions in system Settings") }
+        }) { Text("在系统设置中管理权限") }
 
-        // ---- Enhanced collectors (Shizuku / root) ----
+        // ---- 增强采集（Shizuku / root） ----
         if (caps.canShellAudit) {
-            Text("Enhanced · read-only shell collectors", fontWeight = FontWeight.SemiBold)
+            Text("增强 · 只读 Shell 采集", fontWeight = FontWeight.SemiBold)
             if (detail.shellError != null) {
                 Text(
-                    "Collector error: ${detail.shellError}",
+                    "采集出错：${detail.shellError}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
             }
 
-            Text("Live connections (${detail.connections.size})",
+            Text("实时连接（${detail.connections.size}）",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold)
             if (detail.connections.isEmpty()) {
-                Text("No active external connections right now.",
+                Text("当前没有活跃的外部连接。",
                     style = MaterialTheme.typography.bodySmall)
             } else {
                 detail.connections.take(12).forEach { c ->
@@ -173,18 +173,18 @@ fun AppDetailScreen(
                         Text("${c.remoteAddress}:${c.remotePort}",
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f))
-                        Text(c.state,
+                        Text(stateLabel(c.state),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
 
-            Text("AppOps history · real (${detail.appOps.size})",
+            Text("AppOps 历史 · 真实记录（${detail.appOps.size}）",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold)
             if (detail.appOps.isEmpty()) {
-                Text("The shell returned no AppOps records for this package.",
+                Text("Shell 没有返回该应用的 AppOps 记录。",
                     style = MaterialTheme.typography.bodySmall)
             } else {
                 detail.appOps
@@ -200,13 +200,13 @@ fun AppDetailScreen(
                 ),
             ) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("Enhanced collectors (Shizuku or root)", fontWeight = FontWeight.SemiBold)
+                    Text("增强采集（Shizuku 或 root）", fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Real AppOps history and live TCP connections are read through a read-only " +
-                            "shell. Shizuku provides this without root via wireless debugging.",
+                        "真实 AppOps 历史与实时 TCP 连接通过只读 shell 读取。" +
+                            "Shizuku 可让你在免 root 的情况下用无线调试获得这些能力。",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    TextButton(onClick = onSetupShizuku) { Text("Set up Shizuku →") }
+                    TextButton(onClick = onSetupShizuku) { Text("配置 Shizuku →") }
                 }
             }
         }
@@ -230,8 +230,8 @@ private fun AppOpRow(op: AppOpRecord) {
         Column(Modifier.weight(1f)) {
             Text(op.displayName, style = MaterialTheme.typography.bodySmall)
             val extras = buildList {
-                op.lastTimeAgoMillis?.let { add("last ${formatAgo(it)} ago") }
-                op.durationMillis?.let { add("for ${formatDuration(it)}") }
+                op.lastTimeAgoMillis?.let { add("上次 ${formatAgo(it)}前") }
+                op.durationMillis?.let { add("持续 ${formatDuration(it)}") }
             }
             if (extras.isNotEmpty()) {
                 Text(
@@ -242,7 +242,7 @@ private fun AppOpRow(op: AppOpRecord) {
             }
         }
         Text(
-            op.mode.uppercase(),
+            modeLabel(op.mode),
             style = MaterialTheme.typography.labelSmall,
             color = if (op.isAllowed) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -250,9 +250,32 @@ private fun AppOpRow(op: AppOpRecord) {
     }
 }
 
+private fun modeLabel(mode: String): String = when (mode) {
+    "allow" -> "允许"
+    "foreground" -> "仅前台"
+    "ignore" -> "忽略"
+    "deny" -> "拒绝"
+    "default" -> "默认"
+    "ask" -> "询问"
+    else -> mode.uppercase()
+}
+
+private fun stateLabel(state: String): String = when (state) {
+    "ESTABLISHED" -> "已建立"
+    "SYN_SENT" -> "正在连接"
+    "SYN_RECV" -> "正在连接"
+    "FIN_WAIT1", "FIN_WAIT2" -> "正在关闭"
+    "TIME_WAIT" -> "等待回收"
+    "CLOSE_WAIT" -> "等待关闭"
+    "LAST_ACK" -> "等待确认"
+    "CLOSING" -> "正在关闭"
+    "CLOSE" -> "已关闭"
+    else -> state
+}
+
 private fun formatAgo(millis: Long): String = when {
-    millis >= 86_400_000L -> "${millis / 86_400_000L}d"
-    millis >= 3_600_000L -> "${millis / 3_600_000L}h"
-    millis >= 60_000L -> "${millis / 60_000L}m"
-    else -> "${millis / 1000}s"
+    millis >= 86_400_000L -> "${millis / 86_400_000L} 天"
+    millis >= 3_600_000L -> "${millis / 3_600_000L} 小时"
+    millis >= 60_000L -> "${millis / 60_000L} 分钟"
+    else -> "${millis / 1000} 秒"
 }

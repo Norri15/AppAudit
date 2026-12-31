@@ -36,53 +36,53 @@ fun ShizukuSetupScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(onClick = onBack) { Text("← Back") }
+        TextButton(onClick = onBack) { Text("← 返回") }
         Text(
-            "Enhanced mode (Shizuku)",
+            "增强模式（Shizuku）",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            "Shizuku runs a read-only shell service on the phone, started once through " +
-                "wireless debugging — no computer and no root needed. AppAudit only reads.",
+            "Shizuku 在手机上运行一个只读的 shell 服务，通过「无线调试」启动一次即可" +
+                "——不需要电脑，也不需要 root。AppAudit 只读不写。",
             style = MaterialTheme.typography.bodySmall,
         )
 
-        StepCard(1, "Install Shizuku", caps.shizukuInstalled) {
+        StepCard(1, "安装 Shizuku", caps.shizukuInstalled) {
             if (caps.shizukuInstalled) {
-                Button(onClick = { openShizuku(context) }) { Text("Open Shizuku") }
+                Button(onClick = { openShizuku(context) }) { Text("打开 Shizuku") }
             } else {
                 Button(onClick = {
                     openUrl(context, "https://shizuku.rikka.app/download/")
-                }) { Text("Get Shizuku") }
+                }) { Text("获取 Shizuku") }
                 Text(
-                    "Install the Shizuku app (Google Play or GitHub Releases), then come back.",
+                    "安装 Shizuku 应用（Google Play 或 GitHub Releases），装好后回来。",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
 
-        StepCard(2, "Start Shizuku via wireless debugging", caps.shizukuRunning) {
+        StepCard(2, "通过无线调试启动 Shizuku", caps.shizukuRunning) {
             Text(
-                "In Developer options enable Wireless debugging. Open Shizuku → “Start via " +
-                    "Wireless debugging” → pair. Shizuku must be running for step 3.",
+                "在「开发者选项」中打开「无线调试」。打开 Shizuku →「通过无线调试启动」→ " +
+                    "完成配对。进入第 3 步前需保持 Shizuku 运行。",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
-        StepCard(3, "Grant AppAudit access", caps.hasShizukuPermission) {
+        StepCard(3, "授予 AppAudit 访问权限", caps.hasShizukuPermission) {
             if (caps.hasShizukuPermission) {
                 Text(
-                    "Access granted. Real AppOps history and live connections are unlocked.",
+                    "已授权。真实 AppOps 历史与实时连接已解锁。",
                     style = MaterialTheme.typography.bodySmall,
                 )
             } else {
                 Button(onClick = onRequestPermission, enabled = caps.shizukuRunning) {
-                    Text("Grant access")
+                    Text("授予访问")
                 }
                 if (!caps.shizukuRunning) {
                     Text(
-                        "Waiting for the Shizuku service — finish step 2 first.",
+                        "正在等待 Shizuku 服务——请先完成第 2 步。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -92,14 +92,14 @@ fun ShizukuSetupScreen(
 
         if (caps.tier == Tier.ROOT) {
             Text(
-                "Root detected: the root tier already includes everything Shizuku offers.",
+                "检测到 root：Root 档已包含 Shizuku 的全部能力。",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
         Text(
-            "Note: after a reboot Shizuku's service stops. Reopen Shizuku and start it again via " +
-                "wireless debugging — AppAudit notices the binder and switches tiers automatically.",
+            "提示：重启后 Shizuku 服务会停止，重新打开 Shizuku 并通过无线调试启动即可" +
+                "——AppAudit 会自动识别并切换档位。",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -123,7 +123,7 @@ private fun StepCard(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    if (done) "DONE" else "TODO",
+                    if (done) "已完成" else "待完成",
                     style = MaterialTheme.typography.labelSmall,
                     color = if (done) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
