@@ -22,7 +22,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # GitHub-hosted ubuntu runners already ship the Android SDK at $ANDROID_HOME
+      # (platforms;android-35, build-tools 34.0.0+), so no SDK setup action is needed.
 
       - uses: gradle/actions/setup-gradle@v4
         with:
